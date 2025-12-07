@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>House Blueprint Submission</title>
+<style>
+body {
+margin: 0;
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: center;
+height: 100vh;
+background-color: #003366;
+font-family: Arial, sans-serif;
+}
+.hand {
+position: relative;
+width: 250px;
+height: 150px;
+bottom: 20px;
+background-color: #d8b885;
+border-radius: 50px;
+box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+}
+.house {
+position: absolute;
+bottom: 70px;
+left: 50%;
+transform: translateX(-50%);
+width: 160px;
+height: 160px;
+border: 2px solid #000;
+border-radius: 8px;
+box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+background-color: #f0e68c;
+}
+.roof {
+position: absolute;
+top: -60px;
+left: 0;
+right: 0;
+height: 0;
+border-left: 80px solid transparent;
+border-right: 80px solid transparent;
+border-bottom: 60px solid #cc5500;
+box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+}
+.window {
+position: absolute;
+width: 40px;
+height: 40px;
+background-color: #add8e6;
+border: 2px solid #000;
+border-radius: 4px;
+box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+}
+.window1 { top: 40px; left: 10px; }
+.window2 { top: 40px; right: 10px; }
+.door {
+position: absolute;
+bottom: 0;
+left: 50%;
+transform: translateX(-50%);
+width: 60px;
+height: 80px;
+background-color: #8b4513;
+border: 2px solid #000;
+border-radius: 4px;
+transition: transform 0.3s;
+box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+cursor: pointer;
+}
+.door.open {
+transform: translateX(-50%) rotateY(-120deg);
+}
+.upload-box, .user-options, .contact-info, .shopping-items, .thank-you, .blueprint-details {
+padding: 20px;
+border: 2px solid #d4a300;
+border-radius: 8px;
+background-color: #fff;
+box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+text-align: center;
+display: none;
+margin-top: 30px;
+width: 90%;
+max-width: 600px;
+}
+.button {
+padding: 10px 20px;
+background-color: #4CAF50;
+color: white;
+border: none;
+border-radius: 5px;
+cursor: pointer;
+margin-top: 20px;
+}
+.button:hover {
+background-color: #45a049;
+}
+.error-message {
+color: red;
+font-size: 14px;
+margin-top: 10px;
+}
+.summary, .analysis-result {
+margin-top: 20px;
+padding: 10px;
+border: 2px solid #4CAF50;
+border-radius: 8px;
+background-color: #e8f5e9;
+display: none;
+}
+img {
+max-width: 100%;
+height: auto;
+border: 2px solid #000;
+border-radius: 5px;
+display: none;
+}
+.blueprint-details {
+display: grid;
+grid-template-columns: repeat(2, 1fr);
+gap: 10px;
+}
+.blueprint-details label {
+margin-top: 10px;
+text-align: left;
+}
+.blueprint-details input, .blueprint-details textarea, .blueprint-details select {
+width: 100%;
+padding: 8px;
+border: 1px solid #ccc;
+border-radius: 4px;
+margin-top: 5px;
+}
+</style>
+</head>
+<body>
+<div class="hand">
+<div class="house">
+<div class="roof" id="roof"></div>
+<div class="window window1" id="window1"></div>
+<div class="window window2" id="window2"></div>
+<div class="door" id="door"></div>
+</div>
+</div>
+
+<div class="user-options" id="userOptions">
+<h3>Choose User Type</h3>
+<select id="userType">
+<option value="private">Private</option>
+<option value="commercial">Commercial</option>
+</select>
+<p>Do you have a blueprint ready?</p>
+<button class="button" id="yesBlueprint">Yes</button>
+<button class="button" id="noBlueprint">No</button>
+<div class="error-message" id="userErrorMessage" style="display: none;"></div>
+</div>
+
+<div class="upload-box" id="uploadBox">
+<div class="upload-text">Upload Your Blueprint Here</div>
+<div id="uploadSection" style="display: none;">
+<label for="blueprintFile">Upload Blueprint File:</label>
+<input type="file" id="blueprintFile" accept=".pdf, .jpg, .jpeg, .png" required>
+<button class="button" id="analyzeBlueprint">Analyze Blueprint</button>
+<div class="error-message" id="uploadErrorMessage" style="display: none;"></div>
+</div>
+<div class="blueprint-details">
+<h3>Blueprint Details</h3>
+<label for="country">Select Your Country:</label>
+<select id="country">
+<option value="usa">USA</option>
+<option value="canada">Canada</option>
+<option value="uk">UK</option>
+<option value="australia">Australia</option>
+<option value="india">India</option>
+<option value="ksa">KSA</option>
+</select>
+<label for="propertyDimensions">Property Dimensions:</label>
+<input type="text" id="propertyDimensions" placeholder="e.g., 50 ft x 100 ft" required>
+<label for="firstFloor">First Floor Layout:</label>
+<textarea id="firstFloor" rows="4" placeholder="Describe layout..." required></textarea>
+<label for="secondFloor">Second Floor Layout:</label>
+<textarea id="secondFloor" rows="4" placeholder="Describe layout..."></textarea>
+<label for="elevations">Elevations:</label>
+<textarea id="elevations" rows="4" placeholder="Describe elevations..."></textarea>
+<label for="foundation">Foundation Details:</label>
+<textarea id="foundation" rows="4" placeholder="Describe foundation..."></textarea>
+<label for="material">House Material:</label>
+<input type="text" id="material" placeholder="e.g., Brick, Wood" required>
+<button class="button" id="submitBlueprint">Submit Blueprint</button>
+<div class="error-message" id="errorMessage" style="display: none;"></div>
+</div>
+<div id="engineeringCode" style="margin-top: 20px;"></div>
+</div>
+
+<div class="summary" id="summary">
+<h4>Blueprint Summary</h4>
+<p><strong>Property Dimensions:</strong> <span id="summaryDimensions"></span></p>
+<p><strong>First Floor Layout:</strong> <span id="summaryFirstFloor"></span></p>
+<p><strong>Second Floor Layout:</strong> <span id="summarySecondFloor"></span></p>
+<p><strong>Elevations:</strong> <span id="summaryElevations"></span></p>
+<p><strong>Foundation Details:</strong> <span id="summaryFoundation"></span></p>
+<p><strong>House Material:</strong> <span id="summaryMaterial"></span></p>
+</div>
+
+<div class="analysis-result" id="analysisResult">
+<h4>Analysis Result</h4>
+<p id="analysisMessage"></p>
+<p id="costEstimation"></p>
+</div>
+
+<img id="blueprintImage" src="https://pfst.cf2.poecdn.net/base/image/09abdd71882787f23149c75bc3e61e0b59b830dc5f290a28343a28ee00540a7?w=1024&h=768&pmaid=260953101" alt="House Blueprint Plan" style="display: none;">
+
+<div>
+<button class="button" id="viewContactInfo">View Contact Information and Shopping Items</button>
+<button class="button" id="backButton" style="display: none;">Back</button>
+</div>
+
+<div class="contact-info" id="contactInfo">
+<h2>Contact Information</h2>
+<p>Phone: 1234567890</p>
+<p>Email: MyArch10@gmail.com</p>
+</div>
+
+<div class="shopping-items" id="shoppingItems">
+<h2>Shopping Items</h2>
+<ul>
+<li>Door: $220</li>
+<li>Window: $300</li>
+<li>Roof: $500</li>
+<li>Foundation: $1000</li>
+</ul>
+</div>
+
+<div class="thank-you" id="thankYou">
+<h2>Thank You!</h2>
+<p>Thank you for using MyArch!</p>
+</div>
+
+<script>
+const door = document.getElementById('door');
+const uploadBox = document.getElementById('uploadBox');
+const userOptions = document.getElementById('userOptions');
+const yesBlueprint = document.getElementById('yesBlueprint');
+const noBlueprint = document.getElementById('noBlueprint');
+const submitButton = document.getElementById('submitBlueprint');
+const analyzeButton = document.getElementById('analyzeBlueprint');
+const errorMessage = document.getElementById('errorMessage');
+const uploadErrorMessage = document.getElementById('uploadErrorMessage');
+const summary = document.getElementById('summary');
+const blueprintImage = document.getElementById('blueprintImage');
+const countrySelect = document.getElementById('country');
+const engineeringCodeDisplay = document.getElementById('engineeringCode');
+const uploadSection = document.getElementById('uploadSection');
+const blueprintDetails = document.querySelector('.blueprint-details');
+const analysisResult = document.getElementById('analysisResult');
+const analysisMessage = document.getElementById('analysisMessage');
+const costEstimation = document.getElementById('costEstimation');
+
+door.addEventListener('click', function() {
+door.classList.toggle('open');
+setTimeout(() => {
+userOptions.style.display = 'block';
+}, 300);
+});
+
+yesBlueprint.addEventListener('click', function() {
+userOptions.style.display = 'none';
+uploadBox.style.display = 'block';
+uploadSection.style.display = 'block';
+blueprintDetails.style.display = 'none';
+});
+
+noBlueprint.addEventListener('click', function() {
+userOptions.style.display = 'none';
+uploadBox.style.display = 'block';
+uploadSection.style.display = 'none';
+blueprintDetails.style.display = 'block';
+});
+
+countrySelect.addEventListener('change', function() {
+const selectedCountry = countrySelect.value;
+let message = '';
+switch (selectedCountry) {
+case 'usa':
+message = 'In the USA, local building codes vary by state. Generally allowed, but check local regulations.';
+break;
+case 'canada':
+message = 'In Canada, building codes are regulated at the provincial level. Generally allowed, but verify with local authorities.';
+break;
+case 'uk':
+message = 'In the UK, building regulations must be adhered to. Generally allowed, but consult local building control.';
+break;
+case 'australia':
+message = 'In Australia, building codes vary by state. Generally allowed, check the National Construction Code.';
+break;
+case 'india':
+message = 'In India, building regulations vary by city. Generally allowed, but consult local authorities for specific requirements.';
+break;
+case 'ksa':
+message = 'In KSA, building regulations are governed by local municipalities. Generally allowed, but consult local authorities for specific requirements.';
+break;
+default:
+message = 'Please select a country to view building regulations.';
+}
+engineeringCodeDisplay.textContent = message;
+});
+
+analyzeButton.addEventListener('click', function(event) {
+event.preventDefault();
+const fileInput = document.getElementById('blueprintFile');
+if (!fileInput.files.length) {
+uploadErrorMessage.textContent = 'Please upload a blueprint file.';
+uploadErrorMessage.style.display = 'block';
+return;
+}
+uploadErrorMessage.style.display = 'none';
+
+const selectedCountry = countrySelect.value;
+let analysisResultMessage = 'Blueprint analyzed successfully! Key features: 2 floors, 4 rooms, 2 bathrooms.';
+let costEstimate = 'Estimated construction cost: $200,000.';
+
+let buildingAllowed = true;
+switch (selectedCountry) {
+case 'usa':
+buildingAllowed = true;
+break;
+case 'canada':
+buildingAllowed = true;
+break;
+case 'uk':
+buildingAllowed = true;
+break;
+case 'australia':
+buildingAllowed = true;
+break;
+case 'india':
+buildingAllowed = false;
+break;
+case 'ksa':
+buildingAllowed = true;
+break;
+}
+
+if (!buildingAllowed) {
+analysisResultMessage += ' Building is forbidden in this region.';
+} else {
+analysisResultMessage += ' Building is allowed.';
+}
+
+analysisResult.style.display = 'block';
+analysisMessage.textContent = analysisResultMessage;
+costEstimation.textContent = costEstimate;
+});
+
+submitButton.addEventListener('click', function(event) {
+event.preventDefault();
+const propertyDimensions = document.getElementById('propertyDimensions').value.trim();
+const firstFloor = document.getElementById('firstFloor').value.trim();
+const material = document.getElementById('material').value.trim();
+
+if (!propertyDimensions || !firstFloor || !material) {
+errorMessage.textContent = 'Please fill in all required fields.';
+errorMessage.style.display = 'block';
+} else {
+errorMessage.style.display = 'none';
+document.getElementById('summaryDimensions').textContent = propertyDimensions;
+document.getElementById('summaryFirstFloor').textContent = firstFloor;
+document.getElementById('summarySecondFloor').textContent = document.getElementById('secondFloor').value.trim() || 'N/A';
+document.getElementById('summaryElevations').textContent = document.getElementById('elevations').value.trim() || 'N/A';
+document.getElementById('summaryFoundation').textContent = document.getElementById('foundation').value.trim() || 'N/A';
+document.getElementById('summaryMaterial').textContent = material;
+summary.style.display = 'block';
+blueprintImage.style.display = 'block';
+}
+});
+
+document.getElementById('viewContactInfo').addEventListener('click', function() {
+document.getElementById('contactInfo').style.display = 'block';
+document.getElementById('shoppingItems').style.display = 'block';
+document.getElementById('thankYou').style.display = 'block';
+document.getElementById('backButton').style.display = 'block';
+this.style.display = 'none';
+});
+
+document.getElementById('backButton').addEventListener('click', function() {
+document.getElementById('contactInfo').style.display = 'none';
+document.getElementById('shoppingItems').style.display = 'none';
+document.getElementById('thankYou').style.display = 'none';
+this.style.display = 'none';
+document.getElementById('viewContactInfo').style.display = 'block';
+userOptions.style.display = 'block';
+uploadBox.style.display = 'none';
+summary.style.display = 'none';
+analysisResult.style.display = 'none';
+blueprintImage.style.display = 'none';
+engineeringCodeDisplay.textContent = '';
+});
+</script>
+</body>
+</html>
